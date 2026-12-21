@@ -180,8 +180,6 @@ body {
 .topbar { height: 78px; grid-template-columns: 1fr auto; border-color: var(--ink); }
 .wordmark { gap: 10px; font-family: var(--display); font-size: 17px; }
 .wordmark-icon { width: 30px; height: 30px; background: var(--blue); color: var(--lime); font-family: var(--display); }
-.topbar-avatar { display: grid; overflow: hidden; border: 1px solid var(--ink); border-radius: 50%; }
-.topbar-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .topbar-nav { display: flex; align-items: center; gap: 31px; }
 .topbar-nav a { font: 10px var(--mono); }
 .topbar-nav a { color: var(--muted); transition: color .2s ease; }
