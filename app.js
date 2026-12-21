@@ -73,7 +73,9 @@ document.querySelector('#channel-list').innerHTML = CREATOR.channels.map((channe
   </article>
 `).join('');
 
-const revealElements = document.querySelectorAll('.section-heading, .channel-row, .footer');
+const revealElements = document.querySelectorAll(
+  '.section-heading, .latest-heading, .latest-card, .release-card, .channel-row, .footer',
+);
 if ('IntersectionObserver' in window) {
   const revealObserver = new IntersectionObserver((entries, observer) => {
     entries.forEach((entry) => {
@@ -81,7 +83,7 @@ if ('IntersectionObserver' in window) {
       entry.target.classList.add('is-visible');
       observer.unobserve(entry.target);
     });
-  }, { threshold: 0.12 });
+  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
 
   revealElements.forEach((element) => {
     element.classList.add('scroll-reveal');
@@ -95,6 +97,22 @@ const compactNumber = (value) => new Intl.NumberFormat('en-US', {
   notation: 'compact',
   maximumFractionDigits: 1,
 }).format(Number(value));
+
+const jakartaTimeFormatter = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Jakarta',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+});
+
+function updateJakartaClock() {
+  const clock = document.querySelector('#signal-period');
+  clock.textContent = `JAKARTA · ${jakartaTimeFormatter.format(new Date())} WIB`;
+  clock.classList.add('is-live');
+}
+
+updateJakartaClock();
+window.setInterval(updateJakartaClock, 1000);
 
 function setCreatorAvatar(url) {
   if (!url) return;
@@ -148,16 +166,12 @@ async function refreshYoutubeStats() {
     document.querySelector('#youtube-subscriber-count').textContent = compactNumber(data.subscribers);
     document.querySelector('#youtube-total-views').textContent = compactNumber(data.views);
     document.querySelector('#youtube-video-count').textContent = compactNumber(data.videos);
-    document.querySelector('#signal-period').textContent = `UPDATED · ${new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).format(new Date(data.updatedAt))}`;
-    document.querySelector('#signal-period').classList.add('is-live');
     document.querySelector('#stats-state').textContent = 'YOUTUBE UPDATED';
-    setCreatorAvatar(data.profileImage);
+    setCreatorAvatar('onlyyrred-pfp.jpg');
     showLatestCard('upload', data.latestUpload);
 
   } catch {
     document.querySelector('#stats-state').textContent = 'YOUTUBE OFFLINE';
-    document.querySelector('#signal-period').classList.remove('is-live');
-    document.querySelector('#signal-period').textContent = 'STATS UNAVAILABLE';
   }
 }
 
