@@ -74,7 +74,7 @@ document.querySelector('#channel-list').innerHTML = CREATOR.channels.map((channe
 `).join('');
 
 const revealElements = document.querySelectorAll(
-  '.section-heading, .latest-heading, .latest-card, .release-card, .channel-row, .footer',
+  '.section-heading, .latest-heading, .latest-card, .release-card, .channel-row',
 );
 if ('IntersectionObserver' in window) {
   const revealObserver = new IntersectionObserver((entries, observer) => {

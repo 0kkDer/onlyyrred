@@ -691,8 +691,8 @@ h2 span,
   border-color: #454543;
 }
 
-.footer { display: flex; min-height: 72px; justify-content: center; align-items: center; margin-top: 28px; padding: 20px 0; border-top: 1px solid var(--line); color: var(--muted); text-align: center; }
-.footer-copyright { font: 10px var(--mono); letter-spacing: .04em; }
+.footer { display: flex; min-height: 88px; justify-content: center; align-items: center; margin-top: 28px; padding: 24px; border: 1px solid var(--line); background: linear-gradient(135deg, #141414, #1d1d1d); color: var(--ink); text-align: center; }
+.footer-copyright { font: 11px var(--mono); letter-spacing: .04em; }
 
 .platform-logo img {
   filter: grayscale(1) brightness(1.8) contrast(1.1);
