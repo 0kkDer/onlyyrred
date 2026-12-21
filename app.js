@@ -46,9 +46,9 @@ const CREATOR = {
       icon: 'https://cdn.simpleicons.org/discord/5865F2',
       action: 'JOIN',
       metrics: [
-        { value: '68', label: 'MEMBERS' },
-        { value: '65', label: 'MOST ONLINE' },
-        { value: '14', label: 'BOOSTS' },
+        { value: '—', label: 'MEMBERS' },
+        { value: '—', label: 'ONLINE NOW' },
+        { value: '—', label: 'BOOSTS' },
       ],
     },
   ],
@@ -97,6 +97,52 @@ const compactNumber = (value) => new Intl.NumberFormat('en-US', {
   notation: 'compact',
   maximumFractionDigits: 1,
 }).format(Number(value));
+
+async function refreshDiscordStats() {
+  const discordRow = document.querySelector('[data-channel="discord"]');
+  const metricValues = discordRow.querySelectorAll('.metric-value');
+
+  try {
+    const inviteUrl = new URL(discordRow.querySelector('.channel-cta').href);
+    const inviteCode = inviteUrl.pathname.split('/').filter(Boolean).pop();
+    if (!inviteCode) throw new Error('Discord invite code is missing.');
+
+    const response = await fetch(
+      `https://discord.com/api/v10/invites/${encodeURIComponent(inviteCode)}?with_counts=true`,
+      { cache: 'no-store' },
+    );
+    if (!response.ok) throw new Error(`Discord stats request failed (${response.status}).`);
+
+    const data = await response.json();
+    const profile = data.profile;
+    const guild = data.guild;
+    if (
+      !profile
+      || !guild
+      || !Number.isFinite(profile.member_count)
+      || !Number.isFinite(profile.online_count)
+      || !Number.isFinite(guild.premium_subscription_count)
+    ) {
+      throw new Error('Discord did not return the expected server counts.');
+    }
+
+    [
+      profile.member_count,
+      profile.online_count,
+      guild.premium_subscription_count,
+    ].forEach((value, index) => {
+      metricValues[index].textContent = compactNumber(value);
+    });
+  } catch (error) {
+    console.error('Unable to refresh Discord stats.', error);
+    metricValues.forEach((value) => {
+      if (value.textContent === '—') value.textContent = 'N/A';
+    });
+  }
+}
+
+refreshDiscordStats();
+window.setInterval(refreshDiscordStats, 60 * 1000);
 
 const jakartaTimeFormatter = new Intl.DateTimeFormat('en-US', {
   timeZone: 'Asia/Jakarta',
