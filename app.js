@@ -34,9 +34,9 @@ const CREATOR = {
       url: 'https://instagram.com/onlyyrred',
       icon: 'https://cdn.simpleicons.org/instagram/E4405F',
       metrics: [
-        { value: '3K', label: 'FOLLOWERS' },
-        { value: '3', label: 'POSTS' },
-        { value: '375', label: 'AVG. LIKES' },
+        { value: '—', label: 'FOLLOWERS' },
+        { value: '—', label: 'POSTS' },
+        { value: '—', label: 'AVG. RECENT LIKES' },
       ],
     },
     {
@@ -223,3 +223,42 @@ async function refreshYoutubeStats() {
 
 refreshYoutubeStats();
 window.setInterval(refreshYoutubeStats, 5 * 60 * 1000);
+
+async function refreshInstagramStats() {
+  const instagramRow = document.querySelector('[data-channel="instagram"]');
+  const metricValues = instagramRow.querySelectorAll('.metric-value');
+
+  try {
+    const response = await fetch('./instagram-stats.json', { cache: 'no-store' });
+    if (!response.ok) {
+      throw new Error(`Instagram stats request failed (${response.status}).`);
+    }
+    const data = await response.json();
+    if (
+      !Number.isSafeInteger(data.followers)
+      || data.followers < 0
+      || !Number.isSafeInteger(data.posts)
+      || data.posts < 0
+      || (data.averageLikes !== null && (
+        !Number.isSafeInteger(data.averageLikes)
+        || data.averageLikes < 0
+      ))
+    ) {
+      throw new Error('Instagram returned invalid account stats.');
+    }
+
+    metricValues[0].textContent = compactNumber(data.followers);
+    metricValues[1].textContent = compactNumber(data.posts);
+    metricValues[2].textContent = data.averageLikes === null
+      ? '—'
+      : compactNumber(data.averageLikes);
+  } catch (error) {
+    console.error('Unable to refresh Instagram stats.', error);
+    metricValues.forEach((value) => {
+      value.textContent = 'N/A';
+    });
+  }
+}
+
+refreshInstagramStats();
+window.setInterval(refreshInstagramStats, 5 * 60 * 1000);
