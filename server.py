@@ -9,7 +9,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.parse import quote, urlencode, unquote, urlsplit
+from urllib.parse import urlencode, unquote, urlsplit
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent
@@ -17,7 +17,6 @@ HOST = "127.0.0.1"
 PORT = int(os.environ.get("PORT", "8000"))
 CACHE_TTL_SECONDS = 300
 YOUTUBE_API_BASE = "https://www.googleapis.com/youtube/v3"
-INSTAGRAM_API_BASE = "https://graph.instagram.com/v27.0"
 
 _cache: dict[str, object] = {"expires_at": 0.0, "data": None}
 
@@ -108,92 +107,7 @@ def fetch_youtube_stats() -> dict:
     }
 
 
-def instagram_api_get(endpoint: str, **params: str) -> dict:
-    access_token = os.environ.get("INSTAGRAM_ACCESS_TOKEN", "").strip()
-    if not access_token:
-        raise MissingInstagramAccessToken
-
-    query = urlencode({**params, "access_token": access_token})
-    request = Request(
-        f"{INSTAGRAM_API_BASE}/{endpoint}?{query}",
-        headers={"User-Agent": "yrred-creator-profile/1.0"},
-    )
-    with urlopen(request, timeout=10) as response:
-        payload = json.loads(response.read().decode("utf-8"))
-
-    if not isinstance(payload, dict):
-        raise InstagramAPIError("Instagram returned an unexpected response.")
-    if "error" in payload:
-        error = payload["error"]
-        code = error.get("code", "unknown") if isinstance(error, dict) else "unknown"
-        raise InstagramAPIError(f"Instagram rejected the request (code {code}).")
-    return payload
-
-
-def fetch_instagram_stats() -> dict:
-    profile_payload = instagram_api_get(
-        "me",
-        fields="user_id,username,followers_count,media_count",
-    )
-    profile_data = profile_payload.get("data")
-    profile = (
-        profile_data[0]
-        if isinstance(profile_data, list) and profile_data and isinstance(profile_data[0], dict)
-        else profile_payload
-    )
-
-    username = profile.get("username")
-    if not isinstance(username, str) or username.casefold() != "onlyyrred":
-        raise InstagramAPIError("The access token is not connected to @onlyyrred.")
-
-    followers = profile.get("followers_count")
-    posts = profile.get("media_count")
-    user_id = profile.get("user_id")
-    if (
-        type(followers) is not int
-        or followers < 0
-        or type(posts) is not int
-        or posts < 0
-        or not isinstance(user_id, (str, int))
-        or not str(user_id)
-    ):
-        raise InstagramAPIError("Instagram did not return valid profile counts.")
-
-    media_payload = instagram_api_get(
-        f"{quote(str(user_id), safe='')}/media",
-        fields="id,like_count",
-        limit="10",
-    )
-    media = media_payload.get("data")
-    if not isinstance(media, list):
-        raise InstagramAPIError("Instagram did not return a media list.")
-
-    visible_like_counts = [
-        item["like_count"]
-        for item in media
-        if isinstance(item, dict)
-        and type(item.get("like_count")) is int
-        and item["like_count"] >= 0
-    ]
-    average_likes = (
-        round(sum(visible_like_counts) / len(visible_like_counts))
-        if visible_like_counts
-        else None
-    )
-
-    return {
-        "followers": followers,
-        "posts": posts,
-        "averageLikes": average_likes,
-        "updatedAt": datetime.now(timezone.utc).isoformat(),
-    }
-
-
 class MissingAPIKey(Exception):
-    pass
-
-
-class MissingInstagramAccessToken(Exception):
     pass
 
 
@@ -202,10 +116,6 @@ class ChannelNotFound(Exception):
 
 
 class YouTubeAPIError(Exception):
-    pass
-
-
-class InstagramAPIError(Exception):
     pass
 
 
@@ -271,25 +181,6 @@ def main() -> None:
             encoding="utf-8",
         )
         return
-    if len(sys.argv) > 1 and sys.argv[1] == "--write-instagram-snapshot":
-        try:
-            snapshot = fetch_instagram_stats()
-        except MissingInstagramAccessToken:
-            print("Add INSTAGRAM_ACCESS_TOKEN to the environment or local .env file.", file=sys.stderr)
-            raise SystemExit(1)
-        except HTTPError as error:
-            print(f"Instagram API request failed (HTTP {error.code}).", file=sys.stderr)
-            raise SystemExit(1)
-        except (URLError, TimeoutError, ValueError, InstagramAPIError) as error:
-            print(f"Unable to refresh Instagram stats: {error}", file=sys.stderr)
-            raise SystemExit(1)
-
-        (ROOT / "instagram-stats.json").write_text(
-            json.dumps(snapshot, indent=2) + "\n",
-            encoding="utf-8",
-        )
-        return
-
     handler = partial(CreatorHandler, directory=str(ROOT))
     with ThreadingHTTPServer((HOST, PORT), handler) as server:
         print(f"yrred profile running at http://{HOST}:{PORT}")
