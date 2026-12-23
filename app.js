@@ -4,7 +4,7 @@ const CREATOR = {
   handle: '@onlyyrred',
   bio: "Videos, stories, and whatever I'm into. Glad you're here.",
   location: 'Jakarta, Indonesia',
-  email: 'hello@example.com',
+  email: 'krysderee@gmail.com',
   channels: [
     {
       name: 'YouTube',
