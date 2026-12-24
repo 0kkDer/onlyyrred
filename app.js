@@ -109,14 +109,9 @@ if ('IntersectionObserver' in window) {
       const video = entry.target;
       if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
         loadWorkVideo(video);
-        workVideos.forEach((otherVideo) => {
-          if (otherVideo !== video) otherVideo.pause();
-        });
         video.play().catch((error) => {
           console.error('Unable to autoplay work video.', error);
         });
-      } else {
-        video.pause();
       }
     });
   }, { threshold: 0.5 });
