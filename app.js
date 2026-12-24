@@ -94,11 +94,28 @@ if ('IntersectionObserver' in window) {
 }
 
 const workVideos = document.querySelectorAll('.work-video');
-workVideos.forEach((video) => {
-  video.play().catch((error) => {
-    console.error('Unable to autoplay work video.', error);
-  });
-});
+const loadWorkVideo = (video) => {
+  const source = video.querySelector('source[data-src]');
+  if (!source) return;
+
+  source.src = source.dataset.src;
+  source.removeAttribute('data-src');
+  video.load();
+};
+
+if ('IntersectionObserver' in window) {
+  const videoObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      loadWorkVideo(entry.target);
+      observer.unobserve(entry.target);
+    });
+  }, { rootMargin: '400px 0px' });
+
+  workVideos.forEach((video) => videoObserver.observe(video));
+} else {
+  workVideos.forEach(loadWorkVideo);
+}
 
 const compactNumber = (value) => new Intl.NumberFormat('en-US', {
   notation: 'compact',

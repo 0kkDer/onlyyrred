@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-
 :root {
   color-scheme: light;
   --paper: #f5f2e9;
@@ -385,8 +383,8 @@ h2 span { color: var(--blue); }
 .hero-index, .hero-photo-note { opacity: 0; animation: ink-arrive .55s ease-out .92s both; }
 .signal-panel { opacity: 0; animation: stats-arrive .8s cubic-bezier(.2, .8, .2, 1) .53s both; }
 #latest-section:not([hidden]) { animation: section-arrive .75s cubic-bezier(.2, .8, .2, 1) both; }
-.scroll-reveal { opacity: 0; filter: blur(3px); transform: translateY(24px) skewY(1deg); transition: opacity .7s ease, filter .7s ease, transform .7s cubic-bezier(.2, .8, .2, 1); }
-.scroll-reveal.is-visible { opacity: 1; filter: blur(0); transform: translateY(0) skewY(0); }
+.scroll-reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .8, .2, 1); }
+.scroll-reveal.is-visible { opacity: 1; transform: translateY(0); }
 .channel-row.scroll-reveal { transition-delay: var(--row-delay); }
 .topbar-nav a { position: relative; }
 .topbar-nav a::after { position: absolute; right: 0; bottom: -5px; left: 0; height: 1px; background: var(--coral); content: ''; transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
@@ -452,12 +450,6 @@ body {
 
 .page-shell {
   overflow: clip;
-}
-
-.channel-row,
-.latest-card,
-.release-card {
-  will-change: opacity, transform, filter;
 }
 
 .channel-row .platform-logo,
