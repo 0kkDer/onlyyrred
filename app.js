@@ -93,6 +93,13 @@ if ('IntersectionObserver' in window) {
   revealElements.forEach((element) => element.classList.add('is-visible'));
 }
 
+const workVideos = document.querySelectorAll('.work-video');
+workVideos.forEach((video) => {
+  video.play().catch((error) => {
+    console.error('Unable to autoplay work video.', error);
+  });
+});
+
 const compactNumber = (value) => new Intl.NumberFormat('en-US', {
   notation: 'compact',
   maximumFractionDigits: 1,

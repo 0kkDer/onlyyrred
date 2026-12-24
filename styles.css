@@ -738,11 +738,18 @@ h2 span,
 .work-card {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(240px, .65fr);
+  grid-template-areas: "video copy";
   min-width: 0;
   border: 1px solid var(--line);
   background: linear-gradient(135deg, #161616, #252525);
 }
+.work-card + .work-card { margin-top: 24px; }
+.work-card-reversed {
+  grid-template-columns: minmax(240px, .65fr) minmax(0, 1.35fr);
+  grid-template-areas: "copy video";
+}
 .work-video {
+  grid-area: video;
   display: block;
   width: 100%;
   min-width: 0;
@@ -751,6 +758,7 @@ h2 span,
   object-fit: contain;
 }
 .work-copy {
+  grid-area: copy;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -778,7 +786,7 @@ h2 span,
 @media (max-width: 760px) {
   .work-section { padding: 29px 0 34px; }
   .work-heading { margin-bottom: 18px; }
-  .work-card { grid-template-columns: 1fr; }
+  .work-card { grid-template-columns: 1fr; grid-template-areas: "video" "copy"; }
   .work-copy { min-height: 170px; padding: 20px; }
   .work-copy h3 { margin-top: 13px; font-size: 25px; }
 }
