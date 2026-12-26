@@ -103,23 +103,12 @@ const loadWorkVideo = (video) => {
   video.load();
 };
 
-if ('IntersectionObserver' in window) {
-  const videoObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      const video = entry.target;
-      if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
-        loadWorkVideo(video);
-        video.play().catch((error) => {
-          console.error('Unable to autoplay work video.', error);
-        });
-      }
-    });
-  }, { threshold: 0.5 });
-
-  workVideos.forEach((video) => videoObserver.observe(video));
-} else {
-  workVideos.forEach(loadWorkVideo);
-}
+workVideos.forEach((video) => {
+  loadWorkVideo(video);
+  video.play().catch((error) => {
+    console.error('Unable to autoplay work video.', error);
+  });
+});
 
 const compactNumber = (value) => new Intl.NumberFormat('en-US', {
   notation: 'compact',
